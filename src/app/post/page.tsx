@@ -11,7 +11,7 @@ export default function PostPage() {
   const { user, ready } = useAuth();
   const { pos, status } = usePos();
   const router = useRouter();
-  const [f, setF] = useState({ title: "", company: "", category: "물류", pay_type: "일급", pay: "", work_date: localDate(0), time_text: "09:00~18:00", need: "2", address: "", contact: "", description: "", urgent: false });
+  const [f, setF] = useState({ title: "", company: "", category: "물류", pay_type: "일급", pay: "", work_date: localDate(0), time_text: "09:00~18:00", break_text: "12:00~13:00 (1시간)", pay_method: "근무 당일 계좌이체", need: "2", address: "", contact: "", description: "", urgent: false });
   const [tags, setTags] = useState<string[]>([]);
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -29,7 +29,7 @@ export default function PostPage() {
     try {
       const id = await createJob({
         title: f.title.trim(), company: f.company.trim(), category: f.category, pay: Number(f.pay), pay_type: f.pay_type as "일급" | "시급",
-        work_date: f.work_date, time_text: f.time_text.trim(), need: Number(f.need), address: f.address.trim(), contact: f.contact.trim(),
+        work_date: f.work_date, time_text: f.time_text.trim(), break_text: f.break_text.trim(), pay_method: f.pay_method.trim(), need: Number(f.need), address: f.address.trim(), contact: f.contact.trim(),
         description: f.description.trim(), urgent: f.urgent, tags, lat: p.lat, lng: p.lng,
       }, user.id);
       router.push(`/jobs/${id}`);
@@ -47,6 +47,8 @@ export default function PostPage() {
         <label>금액(원)<input id="pay" required type="number" inputMode="numeric" min={1} step={10} placeholder={f.pay_type === "시급" ? "12000" : "150000"} value={f.pay} onChange={set("pay")} /></label>
         <label>근무일<input id="work_date" required type="date" min={localDate(0)} value={f.work_date} onChange={set("work_date")} /><span className="meta">{f.work_date && fmtDate(f.work_date)}</span></label>
         <label>근무시간<input id="time_text" required value={f.time_text} onChange={set("time_text")} /></label>
+        <label>휴게시간<input id="break_text" maxLength={40} value={f.break_text} onChange={set("break_text")} /></label>
+        <label>임금 지급 방법<input id="pay_method" maxLength={40} value={f.pay_method} onChange={set("pay_method")} /></label>
         <label>모집 인원<input id="need" required type="number" min={1} max={500} value={f.need} onChange={set("need")} /></label>
         <label>채용확정자에게 보일 연락처<input id="contact" maxLength={40} placeholder="010-0000-0000" value={f.contact} onChange={set("contact")} /></label>
         <label className="w">근무지 주소<input id="address" required maxLength={80} placeholder="마포구 공덕동 123" value={f.address} onChange={set("address")} />

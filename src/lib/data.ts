@@ -1,7 +1,7 @@
 "use client";
 import { sb } from "./supabase";
 import { SAMPLE_JOBS } from "./sample";
-import type { Application, AppStatus, Job } from "./types";
+import type { Application, AppStatus, Job, Message, Noti } from "./types";
 import { localDate } from "./util";
 
 export async function listJobs(): Promise<Job[]> {
@@ -101,4 +101,78 @@ export async function getProfile(userId: string) {
 export async function saveProfile(userId: string, p: { name: string; phone: string }) {
   const { error } = await sb()!.from("profiles").upsert({ id: userId, ...p });
   if (error) throw error;
+}
+
+// ---- 대화방 · 계약서 · 정산 ----
+export type Room = Application & { job?: Job; role: "worker" | "owner"; other: string; last?: Message };
+
+export async function getApplication(id: number) {
+  const c = sb()!;
+  const { data, error } = await c.from("applications").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const a = data as Application;
+  const job = await getJob(a.job_id);
+  return { ...a, job };
+}
+
+export async function myRooms(userId: string): Promise<Room[]> {
+  const c = sb(); if (!c) return [];
+  const mine = await myJobs(userId);
+  const ids = mine.map((j) => j.id);
+  const q1 = c.from("applications").select("*").eq("user_id", userId).neq("status", "cancelled");
+  const q2 = ids.length ? c.from("applications").select("*").in("job_id", ids).neq("status", "cancelled") : null;
+  const [r1, r2] = await Promise.all([q1, q2]);
+  const apps = [...((r1.data ?? []) as Application[]), ...(((r2?.data) ?? []) as Application[])];
+  if (!apps.length) return [];
+  const jobIds = [...new Set(apps.map((a) => a.job_id))];
+  const { data: jobs } = await c.from("jobs_with_counts").select("*").in("id", jobIds);
+  const workerIds = [...new Set(apps.filter((a) => a.user_id !== userId).map((a) => a.user_id))];
+  const { data: profs } = workerIds.length ? await c.from("profiles").select("id,name").in("id", workerIds) : { data: [] };
+  const { data: msgs } = await c.from("messages").select("*").in("application_id", apps.map((a) => a.id)).order("created_at", { ascending: false }).limit(500);
+  return apps.map((a) => {
+    const job = (jobs ?? []).find((j) => j.id === a.job_id) as Job | undefined;
+    const role = a.user_id === userId ? "worker" as const : "owner" as const;
+    const other = role === "worker" ? (job?.company ?? "구인자") : ((profs ?? []).find((p) => p.id === a.user_id)?.name || "지원자");
+    return { ...a, job, role, other, last: (msgs ?? []).find((m) => m.application_id === a.id) as Message | undefined };
+  }).sort((x, y) => (y.last?.created_at ?? y.created_at).localeCompare(x.last?.created_at ?? x.created_at));
+}
+
+export async function listMessages(appId: number): Promise<Message[]> {
+  const { data, error } = await sb()!.from("messages").select("*").eq("application_id", appId).order("created_at").limit(500);
+  if (error) throw error;
+  return (data ?? []) as Message[];
+}
+
+export async function sendMessage(appId: number, userId: string, body: string) {
+  const { error } = await sb()!.from("messages").insert({ application_id: appId, sender_id: userId, body });
+  if (error) throw error;
+}
+
+export async function signContract(appId: number, who: "worker" | "owner") {
+  const col = who === "worker" ? "worker_signed_at" : "employer_signed_at";
+  const { error } = await sb()!.from("applications").update({ [col]: new Date().toISOString() }).eq("id", appId);
+  if (error) throw error;
+}
+
+export async function recordPay(appId: number, amount: number | null) {
+  const { error } = await sb()!.from("applications").update({ paid_amount: amount }).eq("id", appId);
+  if (error) throw error;
+}
+
+// ---- 알림 ----
+export async function listNotis(userId: string) {
+  const { data, error } = await sb()!.from("notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(100);
+  if (error) throw error;
+  return (data ?? []) as Noti[];
+}
+export async function unreadCount(userId: string) {
+  const c = sb(); if (!c) return 0;
+  const { count } = await c.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null);
+  return count ?? 0;
+}
+export async function markRead(userId: string, link?: string) {
+  let q = sb()!.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", userId).is("read_at", null);
+  if (link) q = q.eq("link", link);
+  await q;
 }

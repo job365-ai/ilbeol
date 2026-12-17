@@ -18,6 +18,8 @@ export type Job = {
   contact?: string;
   closed?: boolean;
   applied_count: number;
+  break_text?: string;
+  pay_method?: string;
   created_at?: string;
 };
 
@@ -30,4 +32,19 @@ export type Application = {
   status: AppStatus;
   message: string;
   created_at: string;
+  contract?: Contract | null;
+  employer_signed_at?: string | null;
+  worker_signed_at?: string | null;
+  paid_amount?: number | null;
+  paid_at?: string | null;
 };
+
+export type Contract = {
+  company: string; worker_name: string; worker_phone: string;
+  work_date: string; time_text: string; break_text: string;
+  address: string; duty: string; description: string;
+  pay: number; pay_type: string; pay_method: string; made_at: string;
+};
+
+export type Message = { id: number; application_id: number; sender_id: string; body: string; created_at: string };
+export type Noti = { id: number; title: string; body: string; link: string; read_at: string | null; created_at: string };

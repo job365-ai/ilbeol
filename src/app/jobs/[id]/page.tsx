@@ -57,6 +57,8 @@ export default function JobPage({ params }: { params: Promise<{ id: string }> })
           <dt>근무일</dt><dd>{fmtDate(job.work_date)}</dd>
           <dt>시간</dt><dd>{job.time_text}</dd>
           <dt>근무지</dt><dd>{job.address} <a className="meta" href={`https://map.kakao.com/link/map/${encodeURIComponent(job.title)},${job.lat},${job.lng}`} target="_blank" rel="noreferrer">지도 열기</a></dd>
+          {job.break_text && <><dt>휴게</dt><dd>{job.break_text}</dd></>}
+          {job.pay_method && <><dt>지급</dt><dd>{job.pay_method}</dd></>}
           <dt>모집</dt><dd>{job.applied_count}/{job.need}명 지원</dd>
           {contact && <><dt>연락처</dt><dd>{contact}</dd></>}
         </dl>
@@ -69,7 +71,9 @@ export default function JobPage({ params }: { params: Promise<{ id: string }> })
           : active ? (
             <div className="row" style={{ justifyContent: "space-between" }}>
               <span className={`st ${app.status}`}>{STATUS_LABEL[app.status]}</span>
-              {app.status === "applied" && <button className="btn line" disabled={busy} onClick={doCancel}>지원 취소</button>}
+              <Link className="btn line sm" href={`/chat/${app.id}`}>채팅</Link>
+              {app.contract && <Link className="btn sm" href={`/contract/${app.id}`}>{app.worker_signed_at ? "근로계약서" : "근로계약서 서명"}</Link>}
+              {app.status === "applied" && <button className="btn line sm" disabled={busy} onClick={doCancel}>지원 취소</button>}
             </div>
           ) : (
             <div style={{ display: "grid", gap: 8 }}>

@@ -22,10 +22,10 @@ export default function Apps() {
       {rows === null ? <div className="empty">불러오는 중…</div>
         : rows.length === 0 ? <div className="empty">아직 지원한 공고가 없습니다.<br /><br /><Link className="btn" href="/jobs">공고 둘러보기</Link></div>
         : <div style={{ display: "grid", gap: 10 }}>{rows.map((a) => (
-            <Link key={a.id} href={`/jobs/${a.job_id}`} className="job" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+            <Link key={a.id} href={a.contract && !a.worker_signed_at ? `/contract/${a.id}` : `/jobs/${a.job_id}`} className="job" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <div><h3>{a.job?.title ?? "삭제된 공고"}</h3>
                 {a.job && <div className="meta">{a.job.company} · {fmtDate(a.job.work_date)} {a.job.time_text} · {won(a.job.pay)} {a.job.pay_type}</div>}</div>
-              <span className={`st ${a.status}`}>{STATUS_LABEL[a.status]}</span>
+              <span className={`st ${a.status}`}>{a.contract && !a.worker_signed_at ? "계약서 서명 필요" : STATUS_LABEL[a.status]}</span>
             </Link>))}</div>}
     </>
   );
