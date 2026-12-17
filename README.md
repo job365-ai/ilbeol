@@ -15,7 +15,7 @@
 1. https://supabase.com 에서 새 프로젝트를 만듭니다(지역: Northeast Asia (Seoul)).
 2. 왼쪽 메뉴 **SQL Editor** 에 `supabase/schema.sql` 전체를 붙여넣고 **Run**.
 3. **Authentication > Sign In / Providers > Email** 이 켜져 있는지 확인합니다.
-   인증번호(6자리)가 메일로 가도록 **Authentication > Emails > Magic Link** 템플릿에 `{{ .Token }}` 이 들어가게 바꿉니다.
+   기본 메일의 Sign in 링크로 로그인됩니다(`/auth/callback`). 메일 템플릿은 바꾸지 않아도 됩니다.
 4. **Project Settings > API** 에서 `Project URL` 과 `anon public` 키를 복사합니다.
 
 ## 2. Vercel 배포
@@ -24,7 +24,9 @@
 2. Environment Variables 에 넣기
    - `NEXT_PUBLIC_SUPABASE_URL` = Project URL
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = anon public 키
-3. Deploy. 배포 주소를 Supabase **Authentication > URL Configuration > Site URL** 에 넣습니다.
+3. Deploy. 배포 주소를 Supabase **Authentication > URL Configuration** 에 넣습니다.
+   - Site URL: `https://배포주소`
+   - Redirect URLs: `https://배포주소/**` 추가
 
 환경변수 없이 배포하면 예시 공고만 보이는 미리보기로 열립니다.
 
