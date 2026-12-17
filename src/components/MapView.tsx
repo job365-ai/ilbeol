@@ -6,10 +6,9 @@ import { CATS, won } from "@/lib/util";
 import type { Pos } from "@/lib/usePos";
 import "leaflet/dist/leaflet.css";
 
-// 지금은 API 키가 필요 없는 공개 지도(CARTO, 실패하면 OpenStreetMap)를 씁니다.
+// 지금은 API 키가 필요 없는 공개 지도(OpenStreetMap)를 씁니다.
 // 나중에 카카오 지도로 바꿀 때는 이 파일만 바꾸면 됩니다 (props: jobs, pos, radius).
 const TILES = [
-  { url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", attr: "&copy; OpenStreetMap &copy; CARTO", sub: "abcd" },
   { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", attr: "&copy; OpenStreetMap", sub: "" },
 ];
 
