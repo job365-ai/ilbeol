@@ -19,7 +19,7 @@ export function Radar({ jobs, pos, radius }: { jobs: Job[]; pos: Pos; radius: nu
       <defs>
         <radialGradient id="rdg"><stop offset="0" stopColor="#3a3220" /><stop offset="1" stopColor="#1d1a12" /></radialGradient>
       </defs>
-      <circle cx={c} cy={c} r={c - 6} fill="url(#rdg)" stroke="#ffc21a40" />
+      <circle cx={c} cy={c} r={c - 6} fill="url(#rdg)" stroke="#EF9F2740" />
       {rings.map((r) => (
         <g key={r}>
           <circle cx={c} cy={c} r={r * sc} fill="none" stroke="#ffffff30" strokeDasharray="4 6" />
@@ -39,9 +39,9 @@ export function Radar({ jobs, pos, radius }: { jobs: Job[]; pos: Pos; radius: nu
           </text>
         </g>
       ))}
-      <circle cx={c} cy={c} r={16} fill="#ffc21a" opacity={0.3} />
-      <circle cx={c} cy={c} r={8} fill="#ffc21a" stroke="#1d1a12" strokeWidth={3} />
-      <text x={c} y={c + 30} textAnchor="middle" fill="#ffc21a" fontSize="13" fontWeight={700}>내 위치</text>
+      <circle cx={c} cy={c} r={16} fill="#EF9F27" opacity={0.3} />
+      <circle cx={c} cy={c} r={8} fill="#EF9F27" stroke="#1d1a12" strokeWidth={3} />
+      <text x={c} y={c + 30} textAnchor="middle" fill="#EF9F27" fontSize="13" fontWeight={700}>내 위치</text>
     </svg>
   );
 }

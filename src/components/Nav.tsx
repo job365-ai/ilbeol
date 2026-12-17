@@ -18,7 +18,10 @@ export function Header() {
     <>
       <header>
         <div className="top">
-          <Link href="/" className="logo"><i>{BRAND.mark}</i>{BRAND.name}</Link>
+          <Link href="/" className="logo">
+            <img src="/beenet-symbol-reverse.svg" alt="" width={34} height={34} />
+            <span>{BRAND.name}<small>by beenet</small></span>
+          </Link>
           <nav>{TABS.map(([h, n]) => <Link key={h} href={h} className={on(h) ? "on" : ""}>{n}</Link>)}</nav>
           {user ? <Link href="/mypage" className="login" style={{ marginLeft: 8 }}>마이</Link>
                 : <Link href="/login" className="login" style={{ marginLeft: "auto" }}>로그인</Link>}

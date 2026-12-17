@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#f6f5ef,#14120c);--card:light-dark(#fff,#1f1c14);--ink:light-dark(#17150f,#f3f0e6);--mute:light-dark(#69655a,#aaa391);--line:light-dark(#e6e2d6,#332e22);--chip:light-dark(#f1eee4,#2a261b);--g:#1d1a12;--hon:#ffc21a;--hon2:#fff1c2;--co:#e8590c}
+:root{color-scheme:light dark;--bg:light-dark(#f6f5ef,#14120c);--card:light-dark(#fff,#1f1c14);--ink:light-dark(#17150f,#f3f0e6);--mute:light-dark(#69655a,#aaa391);--line:light-dark(#e6e2d6,#332e22);--chip:light-dark(#f1eee4,#2a261b);--g:#1d1a12;--hon:#EF9F27;--hon2:#fff1c2;--co:#e8590c}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
@@ -9,7 +9,9 @@ button{cursor:pointer}
 header{background:var(--g);color:#fff;position:sticky;top:0;z-index:500}
 .top{max-width:1100px;margin:auto;display:flex;align-items:center;gap:12px;padding:12px max(16px,4vw)}
 .logo{font-weight:900;font-size:20px;display:flex;align-items:center;gap:8px}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--hon);display:grid;place-items:center;color:var(--g);font-style:normal;font-size:16px}
+.logo img{display:block}
+.logo span{display:flex;flex-direction:column;line-height:1.05}
+.logo small{font-size:11px;font-weight:500;color:#BA7517;letter-spacing:.02em}
 .top nav{margin-left:auto;display:flex;gap:2px}
 .top nav a{color:#d9d4c3;padding:10px 12px;border-radius:10px;font-weight:500}
 .top nav a.on{background:#ffffff1f;color:#fff}
@@ -82,7 +84,7 @@ dl.info dt{color:var(--mute)}dl.info dd{margin:0}
 footer{max-width:1100px;margin:auto;padding:24px max(16px,4vw) 100px;font-size:13px;color:var(--mute)}
 @media(max-width:760px){.top nav{display:none}.tabbar{display:grid}.mapwrap,.form{grid-template-columns:minmax(0,1fr)}.side{max-height:none}.map{height:55vh}}
 .leaflet-container{font:inherit;z-index:0}
-.hin{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hin{max-width:calc(1100px - 2*max(16px,4vw));margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
 .radar{max-width:440px;width:100%;justify-self:center}
 .rctl{display:flex;gap:6px;justify-content:center;margin-top:8px}
 .rctl button{border:0;border-radius:99px;padding:8px 14px;min-height:40px;background:#ffffff1a;color:#fff}
