@@ -3,6 +3,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { hasSupabase, sb } from "@/lib/supabase";
+import { SocialLogin } from "@/components/SocialLogin";
 
 function toE164(p: string) {
   const d = p.replace(/\D/g, "");
@@ -18,7 +19,7 @@ function Login() {
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(useSearchParams().get("err") ?? "");
 
   if (!hasSupabase) return <div className="notice" style={{ marginTop: 20 }}>Supabase를 연결하면 로그인할 수 있습니다.</div>;
 
@@ -40,7 +41,8 @@ function Login() {
   return (
     <div className="panel" style={{ maxWidth: 420, margin: "28px auto 0" }}>
       <h1 style={{ fontSize: 28 }}>{BRAND.name} 시작하기</h1>
-      <p className="meta">{phone ? "휴대폰으로 받은 인증번호를 넣으면" : "이메일로 받은 로그인 링크를 누르면"} 가입과 로그인이 한 번에 됩니다.</p>
+      <p className="meta">처음이면 가입, 이미 가입했으면 로그인이 한 번에 됩니다.</p>
+      {!sent && <SocialLogin next={next} />}
       {!sent ? (
         <form onSubmit={send} style={{ display: "grid", gap: 10 }}>
           <input id="loginId" className="in" required type={phone ? "tel" : "email"} inputMode={phone ? "tel" : "email"} autoComplete={phone ? "tel" : "email"}

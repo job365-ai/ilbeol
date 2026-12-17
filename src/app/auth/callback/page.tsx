@@ -18,6 +18,15 @@ function Callback() {
     const fail = sp.get("error_description");
     (async () => {
       if (fail) { setErr(fail); return; }
+      // 네이버 로그인: 서버가 만든 한 번 쓰는 표(#token_hash)
+      const h = new URLSearchParams(location.hash.slice(1));
+      const th = h.get("token_hash");
+      if (th) {
+        history.replaceState(null, "", location.pathname + location.search);
+        const r = await c.auth.verifyOtp({ token_hash: th, type: "magiclink" });
+        if (r.error) { setErr(r.error.message); return; }
+        router.replace(safeNext); return;
+      }
       const { data } = await c.auth.getSession();
       if (!data.session && code) {
         const r = await c.auth.exchangeCodeForSession(code);

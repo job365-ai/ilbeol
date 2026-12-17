@@ -36,6 +36,9 @@ if (!key && secretSeen) {
   configError = `브라우저용 키가 없고 비밀키만 들어 있습니다: ${keyKind(secretSeen).kind}. Vercel의 NEXT_PUBLIC_SUPABASE_ANON_KEY 에 publishable(또는 anon) 키를 넣고 다시 배포해 주세요.`;
 }
 
+export const SUPABASE_URL = url;
+export const SUPABASE_KEY = key;
+
 let client: SupabaseClient | null = null;
 export function sb(): SupabaseClient | null {
   if (!hasSupabase || configError) return null;

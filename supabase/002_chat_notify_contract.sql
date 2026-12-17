@@ -182,3 +182,13 @@ do $$ begin
     begin alter publication supabase_realtime add table public.notifications; exception when duplicate_object then null; end;
   end if;
 end $$;
+
+-- 네이버 로그인 연결 (서버만 사용, 일반 사용자는 볼 수 없음)
+create table if not exists public.oauth_links (
+  provider text not null,
+  provider_uid text not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (provider, provider_uid)
+);
+alter table public.oauth_links enable row level security;

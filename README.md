@@ -53,3 +53,17 @@ npm run dev
 - 비넷 연계: 채용확정·근무완료 내역을 비넷 급여관리(일용근로 급여·근로내용확인신고)로 보내기
 - 카카오 지도·주소 검색(카카오 개발자 앱 키 필요), 휴대폰 문자 인증(문자 업체 필요)
 - 앱 푸시·문자 알림, 결제대행을 통한 실제 임금 지급
+
+## 카카오 · 네이버 · 구글 로그인
+
+로그인 화면에는 설정을 마친 것만 단추로 나옵니다.
+
+- **카카오 / 구글**: Supabase **Authentication → Sign In / Providers** 에서 켜고 Client ID·Secret 을 넣습니다.
+  각 개발자 콘솔의 Redirect URI 에는 Supabase 화면에 보이는 Callback URL
+  (`https://<프로젝트>.supabase.co/auth/v1/callback`)을 넣습니다.
+  카카오는 비즈 앱이 아니면 이메일 동의를 받을 수 없으니 Supabase 의 **Allow users without an email** 을 켭니다.
+- **네이버**: Supabase 가 직접 지원하지 않아 이 앱 서버가 연결합니다.
+  네이버 개발자센터 애플리케이션의 Callback URL = `https://배포주소/auth/naver/callback`, 제공 정보에 이메일·이름 체크.
+  Vercel 환경변수(서버 전용, 이름 앞에 NEXT_PUBLIC_ 붙이지 않음):
+  `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`
+  그리고 `supabase/002_chat_notify_contract.sql` 을 다시 한 번 실행합니다(oauth_links 표).
