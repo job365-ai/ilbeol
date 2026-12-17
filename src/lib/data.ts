@@ -93,13 +93,31 @@ export async function applicantsFor(jobId: number): Promise<Applicant[]> {
   return apps.map((a) => ({ ...a, profile: (profs ?? []).find((p) => p.id === a.user_id) }));
 }
 
-export async function getProfile(userId: string) {
-  const { data } = await sb()!.from("profiles").select("name,phone").eq("id", userId).maybeSingle();
-  return (data ?? { name: "", phone: "" }) as { name: string; phone: string };
+export type Profile = { name: string; phone: string; role?: string; onboarded_at?: string | null };
+export async function getProfile(userId: string): Promise<Profile> {
+  const c = sb()!;
+  const { data, error } = await c.from("profiles").select("name,phone,role,onboarded_at").eq("id", userId).maybeSingle();
+  if (error) { // 2차 SQL 실행 전이면 예전 칸만 읽음
+    const r = await c.from("profiles").select("name,phone").eq("id", userId).maybeSingle();
+    return { ...(r.data ?? { name: "", phone: "" }), onboarded_at: "legacy" };
+  }
+  return (data ?? { name: "", phone: "", onboarded_at: null }) as Profile;
 }
 
-export async function saveProfile(userId: string, p: { name: string; phone: string }) {
-  const { error } = await sb()!.from("profiles").upsert({ id: userId, ...p });
+export async function completeSignup(userId: string, f: { name: string; phone: string; role: string; location: boolean; marketing: boolean }) {
+  const now = new Date().toISOString();
+  const { error } = await sb()!.from("profiles").upsert({
+    id: userId, name: f.name, phone: f.phone, role: f.role,
+    agreed_terms_at: now, agreed_privacy_at: now,
+    agreed_location_at: f.location ? now : null, agreed_marketing_at: f.marketing ? now : null,
+    onboarded_at: now,
+  });
+  if (error) throw error;
+}
+
+export async function saveProfile(userId: string, p: { name: string; phone: string; role?: string }) {
+  let { error } = await sb()!.from("profiles").upsert({ id: userId, ...p });
+  if (error && p.role !== undefined) ({ error } = await sb()!.from("profiles").upsert({ id: userId, name: p.name, phone: p.phone }));
   if (error) throw error;
 }
 

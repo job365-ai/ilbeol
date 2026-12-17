@@ -48,13 +48,13 @@ function Applicants({ job, onChange }: { job: Job; onChange: () => void }) {
 export default function MyPage() {
   const { user, ready } = useAuth();
   const router = useRouter();
-  const [p, setP] = useState({ name: "", phone: "" });
+  const [p, setP] = useState<{ name: string; phone: string; role?: string }>({ name: "", phone: "", role: "worker" });
   const [saved, setSaved] = useState("");
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
   const [work, setWork] = useState<Awaited<ReturnType<typeof myApplications>>>([]);
   const reload = () => user && myJobs(user.id).then(setJobs);
-  useEffect(() => { if (user) { getProfile(user.id).then(setP); reload(); myApplications(user.id).then((r) => setWork(r.filter((a) => a.status === "confirmed" || a.status === "done"))); } }, [user]); // eslint-disable-line
+  useEffect(() => { if (user) { getProfile(user.id).then((x) => setP({ name: x.name, phone: x.phone, role: x.role ?? "worker" })); reload(); myApplications(user.id).then((r) => setWork(r.filter((a) => a.status === "confirmed" || a.status === "done"))); } }, [user]); // eslint-disable-line
   if (!ready) return null;
   if (!user) return <NeedLogin next="/mypage" what="마이페이지" />;
 
@@ -64,6 +64,8 @@ export default function MyPage() {
       <form className="panel form" onSubmit={async (e) => { e.preventDefault(); try { await saveProfile(user.id, p); setSaved("저장했습니다."); } catch (er) { setSaved((er as Error).message); } }}>
         <label>이름<input id="name" required maxLength={20} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
         <label>휴대폰<input id="phone" type="tel" maxLength={20} value={p.phone} onChange={(e) => setP({ ...p, phone: e.target.value })} /></label>
+        <label>역할<select id="role" value={p.role} onChange={(e) => setP({ ...p, role: e.target.value })}>
+          <option value="worker">구직자 (일자리 찾기)</option><option value="employer">구인자 (작업자 모집)</option><option value="both">둘 다 사용</option></select></label>
         <div className="w row"><button className="btn dark">프로필 저장</button><span className="meta">{saved || "지원하면 구인자에게 이름과 휴대폰이 보입니다."}</span></div>
       </form>
 

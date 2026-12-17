@@ -192,3 +192,14 @@ create table if not exists public.oauth_links (
   primary key (provider, provider_uid)
 );
 alter table public.oauth_links enable row level security;
+
+-- 회원가입 정보: 역할, 약관 동의 기록
+alter table public.profiles add column if not exists role text not null default 'worker';
+alter table public.profiles add column if not exists agreed_terms_at timestamptz;
+alter table public.profiles add column if not exists agreed_privacy_at timestamptz;
+alter table public.profiles add column if not exists agreed_location_at timestamptz;
+alter table public.profiles add column if not exists agreed_marketing_at timestamptz;
+alter table public.profiles add column if not exists onboarded_at timestamptz;
+do $$ begin
+  alter table public.profiles add constraint profiles_role_chk check (role in ('worker','employer','both'));
+exception when duplicate_object then null; end $$;

@@ -4,9 +4,9 @@ import { SUPABASE_KEY, SUPABASE_URL, sb } from "@/lib/supabase";
 
 type P = "kakao" | "naver" | "google";
 const LOOK: Record<P, { label: string; bg: string; fg: string; border?: string; mark: string }> = {
-  kakao: { label: "카카오로 시작하기", bg: "#FEE500", fg: "#191600", mark: "K" },
-  naver: { label: "네이버로 시작하기", bg: "#03C75A", fg: "#fff", mark: "N" },
-  google: { label: "구글로 시작하기", bg: "#fff", fg: "#1f1f1f", border: "#dadce0", mark: "G" },
+  kakao: { label: "카카오 로그인", bg: "#FEE500", fg: "#191600", mark: "K" },
+  naver: { label: "네이버 로그인", bg: "#03C75A", fg: "#fff", mark: "N" },
+  google: { label: "Google 계정 선택으로 로그인", bg: "#fff", fg: "#1f1f1f", border: "#dadce0", mark: "G" },
 };
 
 // Supabase와 서버에 설정된 로그인만 단추로 보여 줍니다.
@@ -26,7 +26,8 @@ export function SocialLogin({ next }: { next: string }) {
       setOn(list);
     })();
   }, []);
-  if (!on || on.length === 0) return null;
+  if (!on) return null;
+  if (on.length === 0) return <p className="meta" style={{ fontSize: 13 }}>카카오·네이버·구글 로그인은 준비 중입니다. 지금은 이메일로 로그인해 주세요.</p>;
 
   const go = async (p: P) => {
     setErr("");
@@ -45,6 +46,7 @@ export function SocialLogin({ next }: { next: string }) {
           <b style={{ width: 22, textAlign: "center" }}>{LOOK[p].mark}</b>{LOOK[p].label}
         </button>
       ))}
+      {on.includes("google") && <p className="meta" style={{ margin: 0, fontSize: 13 }}>PC나 휴대폰에 등록된 Google 계정을 골라 로그인합니다.</p>}
       {err && <p className="err">{err}</p>}
       <div className="row" style={{ color: "var(--mute)", fontSize: 13, justifyContent: "center", marginTop: 6 }}>또는 이메일로</div>
     </div>

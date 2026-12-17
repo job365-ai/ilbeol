@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { hasSupabase, sb } from "@/lib/supabase";
 import { SocialLogin } from "@/components/SocialLogin";
+import Link from "next/link";
 
 function toE164(p: string) {
   const d = p.replace(/\D/g, "");
@@ -40,9 +41,12 @@ function Login() {
 
   return (
     <div className="panel" style={{ maxWidth: 420, margin: "28px auto 0" }}>
-      <h1 style={{ fontSize: 28 }}>{BRAND.name} 시작하기</h1>
-      <p className="meta">처음이면 가입, 이미 가입했으면 로그인이 한 번에 됩니다.</p>
-      {!sent && <SocialLogin next={next} />}
+      <div style={{ textAlign: "center" }}>
+        <img src="/beenet-symbol-color.svg" alt="" width={56} height={56} />
+        <h1 style={{ fontSize: 26, margin: "8px 0 4px" }}>다시 오신 것을 환영합니다</h1>
+        <p className="meta" style={{ marginTop: 0 }}>한 계정으로 구직자와 구인자 서비스를 모두 이용할 수 있습니다.</p>
+      </div>
+      {!sent && <><p style={{ fontWeight: 700, margin: "14px 0 8px" }}>간편 소셜 로그인</p><SocialLogin next={next} /></>}
       {!sent ? (
         <form onSubmit={send} style={{ display: "grid", gap: 10 }}>
           <input id="loginId" className="in" required type={phone ? "tel" : "email"} inputMode={phone ? "tel" : "email"} autoComplete={phone ? "tel" : "email"}
@@ -81,6 +85,13 @@ function Login() {
         )
       )}
       {err && <p className="err">{err}</p>}
+      {!sent && (
+        <div style={{ borderTop: "1px solid var(--line)", marginTop: 18, paddingTop: 14, textAlign: "center" }}>
+          <b>처음이신가요?</b>
+          <p className="meta" style={{ margin: "4px 0 10px" }}>위 방법으로 본인 확인을 하면 1분이면 가입이 끝납니다.</p>
+          <Link className="btn line full" href={`/register?next=${encodeURIComponent(next)}`}>회원가입</Link>
+        </div>
+      )}
     </div>
   );
 }
