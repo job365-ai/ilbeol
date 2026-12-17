@@ -4,6 +4,7 @@ import { useState } from "react";
 import { JobCard } from "@/components/JobCard";
 import { DemoNotice } from "@/components/Notice";
 import { BRAND } from "@/lib/brand";
+import { keyKind } from "@/lib/supabase";
 import { useJobs } from "@/lib/useJobs";
 import { CATS, dayDiff } from "@/lib/util";
 
@@ -33,7 +34,7 @@ export default function Home() {
         <small>{posStatus === "wait" ? "위치 확인 중…" : posStatus === "denied" ? "위치 권한 없음 · 서울시청 기준" : `반경 ${radius}km`}</small>
         <Link className="more" href="/jobs">전체보기</Link>
       </h2>
-      {err && <p className="err">불러오기 실패: {err}</p>}
+      {err && <p className="err">불러오기 실패: {err} (읽은 키 종류: {keyKind().kind})</p>}
       {loading ? <div className="empty">불러오는 중…</div>
         : near.length ? <div className="grid">{near.slice(0, 6).map(({ j, d }) => <JobCard key={j.id} j={j} dist={d} />)}</div>
         : <div className="empty">현재 반경 {radius}km 안에 모집 중인 일자리가 없습니다.<br /><br /><Link className="btn line" href="/jobs">전체 구인 목록 보기</Link></div>}

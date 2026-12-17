@@ -14,6 +14,24 @@ const key = clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 export const hasSupabase = Boolean(url && key);
 export let configError = "";
 
+// 브라우저에 넣은 키가 어떤 종류인지 (키 자체는 보여 주지 않음)
+export function keyKind(k = key): { kind: string; secret: boolean } {
+  if (k.startsWith("sb_publishable_")) return { kind: "새 publishable 키", secret: false };
+  if (k.startsWith("sb_secret_")) return { kind: "새 secret 키", secret: true };
+  if (k.startsWith("eyJ")) {
+    try {
+      const b = k.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const role = JSON.parse(atob(b + "=".repeat((4 - (b.length % 4)) % 4))).role;
+      return { kind: `legacy JWT 키 (role: ${role})`, secret: role !== "anon" };
+    } catch { return { kind: "JWT 모양이지만 읽을 수 없는 키", secret: false }; }
+  }
+  return { kind: `알 수 없는 형식 (앞 4글자 "${k.slice(0, 4)}", ${k.length}글자)`, secret: false };
+}
+const kk = keyKind();
+if (hasSupabase && kk.secret) {
+  configError = `NEXT_PUBLIC_SUPABASE_ANON_KEY 에 비밀키가 들어 있습니다: ${kk.kind}. anon(또는 publishable) 키로 바꾸고 다시 배포해 주세요.`;
+}
+
 let client: SupabaseClient | null = null;
 export function sb(): SupabaseClient | null {
   if (!hasSupabase || configError) return null;
