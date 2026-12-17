@@ -6,16 +6,21 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // 따옴표, 보이지 않는 글자, 줄바꿈, 이름까지 같이 붙여넣은 경우(NAME=값)도 정리합니다.
 const clean = (v: string | undefined) =>
   (v ?? "").replace(/[\u200B-\u200D\uFEFF\u00A0\s"'`]/g, "").replace(/^[A-Z_]+=/, "");
-const rawUrl = clean(process.env.NEXT_PUBLIC_SUPABASE_URL);
-const found = rawUrl.match(/https?:\/\/[a-z0-9-]+\.supabase\.(co|in)/i);
-const url = found ? found[0].replace(/^http:/i, "https:").toLowerCase() : rawUrl.replace(/\/(rest\/v1\/?)?$/, "").replace(/\/+$/, "");
-const key = clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+// 이 서비스의 Supabase 프로젝트 주소(공개 값). 환경변수에 주소가 없으면 이것을 씁니다.
+const DEFAULT_URL = "https://mbetnfnwjzvxiuvykovw.supabase.co";
+const vals = [clean(process.env.NEXT_PUBLIC_SUPABASE_URL), clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)];
+const rawUrl = vals[0];
+// 두 칸이 바뀌어 들어가도 동작하도록, 두 값 중에서 주소와 브라우저용 키를 각각 찾습니다.
+const found = vals.map((v) => v.match(/https?:\/\/[a-z0-9-]+\.supabase\.(co|in)/i)).find(Boolean);
+const url = found ? found[0].replace(/^http:/i, "https:").toLowerCase() : DEFAULT_URL;
+const key: string = vals.find((v) => !keyKind(v).secret && (v.startsWith("sb_publishable_") || v.startsWith("eyJ"))) ?? "";
+const secretSeen = vals.find((v) => keyKind(v).secret);
 
-export const hasSupabase = Boolean(url && key);
+export const hasSupabase = Boolean(key || secretSeen);
 export let configError = "";
 
 // 브라우저에 넣은 키가 어떤 종류인지 (키 자체는 보여 주지 않음)
-export function keyKind(k = key): { kind: string; secret: boolean } {
+export function keyKind(k: string = key): { kind: string; secret: boolean } {
   if (k.startsWith("sb_publishable_")) return { kind: "새 publishable 키", secret: false };
   if (k.startsWith("sb_secret_")) return { kind: "새 secret 키", secret: true };
   if (k.startsWith("eyJ")) {
@@ -27,9 +32,8 @@ export function keyKind(k = key): { kind: string; secret: boolean } {
   }
   return { kind: `알 수 없는 형식 (앞 4글자 "${k.slice(0, 4)}", ${k.length}글자)`, secret: false };
 }
-const kk = keyKind();
-if (hasSupabase && kk.secret) {
-  configError = `NEXT_PUBLIC_SUPABASE_ANON_KEY 에 비밀키가 들어 있습니다: ${kk.kind}. anon(또는 publishable) 키로 바꾸고 다시 배포해 주세요.`;
+if (!key && secretSeen) {
+  configError = `브라우저용 키가 없고 비밀키만 들어 있습니다: ${keyKind(secretSeen).kind}. Vercel의 NEXT_PUBLIC_SUPABASE_ANON_KEY 에 publishable(또는 anon) 키를 넣고 다시 배포해 주세요.`;
 }
 
 let client: SupabaseClient | null = null;
