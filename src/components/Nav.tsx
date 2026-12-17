@@ -1,0 +1,34 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BRAND } from "@/lib/brand";
+import { useAuth } from "@/lib/useAuth";
+import { Icon } from "./Icons";
+
+const TABS = [
+  ["/", "홈", "home"], ["/map", "지도", "map"], ["/jobs", "목록", "list"],
+  ["/applications", "지원내역", "apps"], ["/post", "구인등록", "post"], ["/mypage", "마이", "me"],
+] as const;
+
+export function Header() {
+  const path = usePathname();
+  const { user } = useAuth();
+  const on = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
+  return (
+    <>
+      <header>
+        <div className="top">
+          <Link href="/" className="logo"><i>{BRAND.mark}</i>{BRAND.name}</Link>
+          <nav>{TABS.map(([h, n]) => <Link key={h} href={h} className={on(h) ? "on" : ""}>{n}</Link>)}</nav>
+          {user ? <Link href="/mypage" className="login" style={{ marginLeft: 8 }}>마이</Link>
+                : <Link href="/login" className="login" style={{ marginLeft: "auto" }}>로그인</Link>}
+        </div>
+      </header>
+      <div className="tabbar">
+        {TABS.filter((t) => t[0] !== "/mypage").map(([h, n, i]) => (
+          <Link key={h} href={h} className={on(h) ? "on" : ""}><Icon name={i} />{n}</Link>
+        ))}
+      </div>
+    </>
+  );
+}
